@@ -334,6 +334,7 @@ func parseRSAPrivateKeyPEM(pemData []byte) (*rsa.PrivateKey, error) {
 }
 
 var (
+	_ connector.SAMLIdPInitiatedConnector       = (*provider)(nil)
 	_ connector.SAMLConnector                   = (*provider)(nil)
 	_ connector.RefreshConnector                = (*provider)(nil)
 	_ connector.StatefulLogoutCallbackConnector = (*provider)(nil)
@@ -465,6 +466,47 @@ func (p *provider) POSTData(s connector.Scopes, id string) (action, value string
 	// See: https://docs.oasis-open.org/security/saml/v2.0/saml-bindings-2.0-os.pdf
 	// "3.5.4 Message Encoding"
 	return p.ssoURL, base64.StdEncoding.EncodeToString(data), nil
+}
+
+// IsIdPResponse reports whether an unsolicited SAML response was issued by this
+// connector's identity provider. It requires ssoIssuer to be configured.
+func (p *provider) IsIdPResponse(samlResponse string) (bool, error) {
+	if p.ssoIssuer == "" {
+		return false, nil
+	}
+
+	rawResp, err := base64.StdEncoding.DecodeString(samlResponse)
+	if err != nil {
+		return false, fmt.Errorf("decode response: %v", err)
+	}
+	if err := xrv.Validate(bytes.NewReader(rawResp)); err != nil {
+		return false, errors.Wrap(err, "validating XML response")
+	}
+
+	rootElementSigned := true
+	if p.validator != nil {
+		rawResp, rootElementSigned, err = verifyResponseSig(p.validator, rawResp)
+		if err != nil {
+			// Signed by another identity provider, or forged.
+			p.logger.Debug("SAML response signature doesn't verify", "err", err)
+			return false, nil
+		}
+	}
+
+	var resp response
+	if err := xml.Unmarshal(rawResp, &resp); err != nil {
+		return false, fmt.Errorf("unmarshal response: %v", err)
+	}
+
+	// The Response's Issuer is optional and can only be trusted when the root
+	// element is signed. The Assertion's Issuer is required.
+	if rootElementSigned && resp.Issuer != nil {
+		return resp.Issuer.Issuer == p.ssoIssuer, nil
+	}
+	if resp.Assertion != nil {
+		return resp.Assertion.Issuer.Issuer == p.ssoIssuer, nil
+	}
+	return false, nil
 }
 
 // HandlePOST interprets a request from a SAML provider attempting to verify a

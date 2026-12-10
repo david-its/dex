@@ -149,6 +149,22 @@ type SAMLConnector interface {
 	HandlePOST(s Scopes, samlResponse, inResponseTo string) (identity Identity, err error)
 }
 
+// SAMLIdPInitiatedConnector is implemented by SAML connectors that can recognize
+// an unsolicited response from their identity provider (IdP-initiated login).
+//
+// Dex doesn't log users in with such a response, because it isn't bound to a
+// request Dex made. It only uses it to pick the connector, and sends the user
+// to the client, which then starts a regular login with that connector.
+type SAMLIdPInitiatedConnector interface {
+	SAMLConnector
+
+	// IsIdPResponse reports whether samlResponse was issued by this connector's
+	// identity provider: its issuer matches and, when signature validation is
+	// configured, its signature is valid. It returns an error only when the
+	// response can't be parsed.
+	IsIdPResponse(samlResponse string) (bool, error)
+}
+
 // RefreshConnector is a connector that can update the client claims.
 type RefreshConnector interface {
 	// Refresh is called when a client attempts to claim a refresh token. The

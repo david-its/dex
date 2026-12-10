@@ -435,6 +435,75 @@ func loadCert(ca string) (*x509.Certificate, error) {
 	return x509.ParseCertificate(block.Bytes)
 }
 
+func TestIsIdPResponse(t *testing.T) {
+	const oktaIssuer = "http://www.okta.com/exk91cb99lKkKSYoy0h7"
+
+	tests := []struct {
+		name      string
+		caFile    string
+		ssoIssuer string
+		respFile  string
+		want      bool
+	}{
+		{"signed response", "testdata/ca.crt", oktaIssuer, "testdata/good-resp.xml", true},
+		{"signed assertion only", "testdata/ca.crt", oktaIssuer, "testdata/assertion-signed.xml", true},
+		{"other issuer", "testdata/ca.crt", "http://idp.example.com", "testdata/good-resp.xml", false},
+		{"no ssoIssuer configured", "testdata/ca.crt", "", "testdata/good-resp.xml", false},
+		{"signed by another CA", "testdata/bad-ca.crt", oktaIssuer, "testdata/good-resp.xml", false},
+		{"tampered response", "testdata/ca.crt", oktaIssuer, "testdata/tampered-resp.xml", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := Config{
+				CA:           tt.caFile,
+				SSOIssuer:    tt.ssoIssuer,
+				UsernameAttr: "Name",
+				EmailAttr:    "email",
+				RedirectURI:  "http://127.0.0.1:5556/dex/callback",
+				SSOURL:       "http://foo.bar/",
+			}
+			conn, err := c.openConnector(slog.New(slog.DiscardHandler))
+			if err != nil {
+				t.Fatal(err)
+			}
+			conn.validator.Clock = dsig.NewFakeClockAt(conn.certs[0].NotBefore.Add(time.Hour))
+
+			resp, err := os.ReadFile(tt.respFile)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			got, err := conn.IsIdPResponse(base64.StdEncoding.EncodeToString(resp))
+			if err != nil {
+				t.Fatalf("IsIdPResponse: %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("IsIdPResponse = %v, want %v", got, tt.want)
+			}
+		})
+	}
+
+	t.Run("malformed response", func(t *testing.T) {
+		c := Config{
+			CA:           "testdata/ca.crt",
+			SSOIssuer:    oktaIssuer,
+			UsernameAttr: "Name",
+			EmailAttr:    "email",
+			RedirectURI:  "http://127.0.0.1:5556/dex/callback",
+			SSOURL:       "http://foo.bar/",
+		}
+		conn, err := c.openConnector(slog.New(slog.DiscardHandler))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if _, err := conn.IsIdPResponse("not base64!"); err == nil {
+			t.Error("expected an error for a malformed response")
+		}
+	})
+}
+
 func (r responseTest) run(t *testing.T) {
 	c := Config{
 		CA:            r.caFile,
