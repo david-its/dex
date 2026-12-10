@@ -185,6 +185,13 @@ type Client struct {
 	// session that issued them. See the constants below; empty means Standalone.
 	RefreshTokenLifetime string `json:"refreshTokenLifetime"`
 
+	// SAMLIDPInitiatedRedirectURI is where a user is sent when a SAML identity
+	// provider starts a login for this client: an IdP-initiated SAML response
+	// whose RelayState is this client's ID. The URI receives the ID of the
+	// matching connector in the "connector_id" query parameter, and should start
+	// a login with it. Empty means the client doesn't support IdP-initiated login.
+	SAMLIDPInitiatedRedirectURI string `json:"samlIDPInitiatedRedirectURI"`
+
 	// TrustedPeers are a list of peers which can issue tokens on this client's behalf using
 	// the dynamic "oauth2:server:client_id:(client_id)" scope. If a peer makes such a request,
 	// this client's ID will appear as the ID Token's audience.

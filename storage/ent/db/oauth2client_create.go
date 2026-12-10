@@ -108,6 +108,20 @@ func (_c *OAuth2ClientCreate) SetNillableRefreshTokenLifetime(v *string) *OAuth2
 	return _c
 }
 
+// SetSamlIdpInitiatedRedirectURI sets the "saml_idp_initiated_redirect_uri" field.
+func (_c *OAuth2ClientCreate) SetSamlIdpInitiatedRedirectURI(v string) *OAuth2ClientCreate {
+	_c.mutation.SetSamlIdpInitiatedRedirectURI(v)
+	return _c
+}
+
+// SetNillableSamlIdpInitiatedRedirectURI sets the "saml_idp_initiated_redirect_uri" field if the given value is not nil.
+func (_c *OAuth2ClientCreate) SetNillableSamlIdpInitiatedRedirectURI(v *string) *OAuth2ClientCreate {
+	if v != nil {
+		_c.SetSamlIdpInitiatedRedirectURI(*v)
+	}
+	return _c
+}
+
 // SetClientCredentialsClaims sets the "client_credentials_claims" field.
 func (_c *OAuth2ClientCreate) SetClientCredentialsClaims(v *storage.ClientCredentialsClaims) *OAuth2ClientCreate {
 	_c.mutation.SetClientCredentialsClaims(v)
@@ -162,6 +176,10 @@ func (_c *OAuth2ClientCreate) defaults() {
 	if _, ok := _c.mutation.RefreshTokenLifetime(); !ok {
 		v := oauth2client.DefaultRefreshTokenLifetime
 		_c.mutation.SetRefreshTokenLifetime(v)
+	}
+	if _, ok := _c.mutation.SamlIdpInitiatedRedirectURI(); !ok {
+		v := oauth2client.DefaultSamlIdpInitiatedRedirectURI
+		_c.mutation.SetSamlIdpInitiatedRedirectURI(v)
 	}
 }
 
@@ -266,6 +284,10 @@ func (_c *OAuth2ClientCreate) createSpec() (*OAuth2Client, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.RefreshTokenLifetime(); ok {
 		_spec.SetField(oauth2client.FieldRefreshTokenLifetime, field.TypeString, value)
 		_node.RefreshTokenLifetime = value
+	}
+	if value, ok := _c.mutation.SamlIdpInitiatedRedirectURI(); ok {
+		_spec.SetField(oauth2client.FieldSamlIdpInitiatedRedirectURI, field.TypeString, value)
+		_node.SamlIdpInitiatedRedirectURI = value
 	}
 	if value, ok := _c.mutation.ClientCredentialsClaims(); ok {
 		_spec.SetField(oauth2client.FieldClientCredentialsClaims, field.TypeJSON, value)

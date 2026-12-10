@@ -233,6 +233,26 @@ func (_u *OAuth2ClientUpdate) ClearRefreshTokenLifetime() *OAuth2ClientUpdate {
 	return _u
 }
 
+// SetSamlIdpInitiatedRedirectURI sets the "saml_idp_initiated_redirect_uri" field.
+func (_u *OAuth2ClientUpdate) SetSamlIdpInitiatedRedirectURI(v string) *OAuth2ClientUpdate {
+	_u.mutation.SetSamlIdpInitiatedRedirectURI(v)
+	return _u
+}
+
+// SetNillableSamlIdpInitiatedRedirectURI sets the "saml_idp_initiated_redirect_uri" field if the given value is not nil.
+func (_u *OAuth2ClientUpdate) SetNillableSamlIdpInitiatedRedirectURI(v *string) *OAuth2ClientUpdate {
+	if v != nil {
+		_u.SetSamlIdpInitiatedRedirectURI(*v)
+	}
+	return _u
+}
+
+// ClearSamlIdpInitiatedRedirectURI clears the value of the "saml_idp_initiated_redirect_uri" field.
+func (_u *OAuth2ClientUpdate) ClearSamlIdpInitiatedRedirectURI() *OAuth2ClientUpdate {
+	_u.mutation.ClearSamlIdpInitiatedRedirectURI()
+	return _u
+}
+
 // SetClientCredentialsClaims sets the "client_credentials_claims" field.
 func (_u *OAuth2ClientUpdate) SetClientCredentialsClaims(v *storage.ClientCredentialsClaims) *OAuth2ClientUpdate {
 	_u.mutation.SetClientCredentialsClaims(v)
@@ -375,6 +395,12 @@ func (_u *OAuth2ClientUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.RefreshTokenLifetimeCleared() {
 		_spec.ClearField(oauth2client.FieldRefreshTokenLifetime, field.TypeString)
+	}
+	if value, ok := _u.mutation.SamlIdpInitiatedRedirectURI(); ok {
+		_spec.SetField(oauth2client.FieldSamlIdpInitiatedRedirectURI, field.TypeString, value)
+	}
+	if _u.mutation.SamlIdpInitiatedRedirectURICleared() {
+		_spec.ClearField(oauth2client.FieldSamlIdpInitiatedRedirectURI, field.TypeString)
 	}
 	if value, ok := _u.mutation.ClientCredentialsClaims(); ok {
 		_spec.SetField(oauth2client.FieldClientCredentialsClaims, field.TypeJSON, value)
@@ -606,6 +632,26 @@ func (_u *OAuth2ClientUpdateOne) ClearRefreshTokenLifetime() *OAuth2ClientUpdate
 	return _u
 }
 
+// SetSamlIdpInitiatedRedirectURI sets the "saml_idp_initiated_redirect_uri" field.
+func (_u *OAuth2ClientUpdateOne) SetSamlIdpInitiatedRedirectURI(v string) *OAuth2ClientUpdateOne {
+	_u.mutation.SetSamlIdpInitiatedRedirectURI(v)
+	return _u
+}
+
+// SetNillableSamlIdpInitiatedRedirectURI sets the "saml_idp_initiated_redirect_uri" field if the given value is not nil.
+func (_u *OAuth2ClientUpdateOne) SetNillableSamlIdpInitiatedRedirectURI(v *string) *OAuth2ClientUpdateOne {
+	if v != nil {
+		_u.SetSamlIdpInitiatedRedirectURI(*v)
+	}
+	return _u
+}
+
+// ClearSamlIdpInitiatedRedirectURI clears the value of the "saml_idp_initiated_redirect_uri" field.
+func (_u *OAuth2ClientUpdateOne) ClearSamlIdpInitiatedRedirectURI() *OAuth2ClientUpdateOne {
+	_u.mutation.ClearSamlIdpInitiatedRedirectURI()
+	return _u
+}
+
 // SetClientCredentialsClaims sets the "client_credentials_claims" field.
 func (_u *OAuth2ClientUpdateOne) SetClientCredentialsClaims(v *storage.ClientCredentialsClaims) *OAuth2ClientUpdateOne {
 	_u.mutation.SetClientCredentialsClaims(v)
@@ -778,6 +824,12 @@ func (_u *OAuth2ClientUpdateOne) sqlSave(ctx context.Context) (_node *OAuth2Clie
 	}
 	if _u.mutation.RefreshTokenLifetimeCleared() {
 		_spec.ClearField(oauth2client.FieldRefreshTokenLifetime, field.TypeString)
+	}
+	if value, ok := _u.mutation.SamlIdpInitiatedRedirectURI(); ok {
+		_spec.SetField(oauth2client.FieldSamlIdpInitiatedRedirectURI, field.TypeString, value)
+	}
+	if _u.mutation.SamlIdpInitiatedRedirectURICleared() {
+		_spec.ClearField(oauth2client.FieldSamlIdpInitiatedRedirectURI, field.TypeString)
 	}
 	if value, ok := _u.mutation.ClientCredentialsClaims(); ok {
 		_spec.SetField(oauth2client.FieldClientCredentialsClaims, field.TypeJSON, value)

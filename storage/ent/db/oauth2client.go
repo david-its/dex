@@ -42,6 +42,8 @@ type OAuth2Client struct {
 	BackchannelLogoutURI string `json:"backchannel_logout_uri,omitempty"`
 	// RefreshTokenLifetime holds the value of the "refresh_token_lifetime" field.
 	RefreshTokenLifetime string `json:"refresh_token_lifetime,omitempty"`
+	// SamlIdpInitiatedRedirectURI holds the value of the "saml_idp_initiated_redirect_uri" field.
+	SamlIdpInitiatedRedirectURI string `json:"saml_idp_initiated_redirect_uri,omitempty"`
 	// ClientCredentialsClaims holds the value of the "client_credentials_claims" field.
 	ClientCredentialsClaims *storage.ClientCredentialsClaims `json:"client_credentials_claims,omitempty"`
 	selectValues            sql.SelectValues
@@ -56,7 +58,7 @@ func (*OAuth2Client) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case oauth2client.FieldPublic:
 			values[i] = new(sql.NullBool)
-		case oauth2client.FieldID, oauth2client.FieldSecret, oauth2client.FieldName, oauth2client.FieldLogoURL, oauth2client.FieldBackchannelLogoutURI, oauth2client.FieldRefreshTokenLifetime:
+		case oauth2client.FieldID, oauth2client.FieldSecret, oauth2client.FieldName, oauth2client.FieldLogoURL, oauth2client.FieldBackchannelLogoutURI, oauth2client.FieldRefreshTokenLifetime, oauth2client.FieldSamlIdpInitiatedRedirectURI:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -163,6 +165,12 @@ func (_m *OAuth2Client) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.RefreshTokenLifetime = value.String
 			}
+		case oauth2client.FieldSamlIdpInitiatedRedirectURI:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field saml_idp_initiated_redirect_uri", values[i])
+			} else if value.Valid {
+				_m.SamlIdpInitiatedRedirectURI = value.String
+			}
 		case oauth2client.FieldClientCredentialsClaims:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field client_credentials_claims", values[i])
@@ -242,6 +250,9 @@ func (_m *OAuth2Client) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("refresh_token_lifetime=")
 	builder.WriteString(_m.RefreshTokenLifetime)
+	builder.WriteString(", ")
+	builder.WriteString("saml_idp_initiated_redirect_uri=")
+	builder.WriteString(_m.SamlIdpInitiatedRedirectURI)
 	builder.WriteString(", ")
 	builder.WriteString("client_credentials_claims=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ClientCredentialsClaims))

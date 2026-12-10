@@ -6696,6 +6696,7 @@ type OAuth2ClientMutation struct {
 	appendsso_shared_with           []string
 	backchannel_logout_uri          *string
 	refresh_token_lifetime          *string
+	saml_idp_initiated_redirect_uri *string
 	client_credentials_claims       **storage.ClientCredentialsClaims
 	clearedFields                   map[string]struct{}
 	done                            bool
@@ -7439,6 +7440,55 @@ func (m *OAuth2ClientMutation) ResetRefreshTokenLifetime() {
 	delete(m.clearedFields, oauth2client.FieldRefreshTokenLifetime)
 }
 
+// SetSamlIdpInitiatedRedirectURI sets the "saml_idp_initiated_redirect_uri" field.
+func (m *OAuth2ClientMutation) SetSamlIdpInitiatedRedirectURI(s string) {
+	m.saml_idp_initiated_redirect_uri = &s
+}
+
+// SamlIdpInitiatedRedirectURI returns the value of the "saml_idp_initiated_redirect_uri" field in the mutation.
+func (m *OAuth2ClientMutation) SamlIdpInitiatedRedirectURI() (r string, exists bool) {
+	v := m.saml_idp_initiated_redirect_uri
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSamlIdpInitiatedRedirectURI returns the old "saml_idp_initiated_redirect_uri" field's value of the OAuth2Client entity.
+// If the OAuth2Client object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OAuth2ClientMutation) OldSamlIdpInitiatedRedirectURI(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSamlIdpInitiatedRedirectURI is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSamlIdpInitiatedRedirectURI requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSamlIdpInitiatedRedirectURI: %w", err)
+	}
+	return oldValue.SamlIdpInitiatedRedirectURI, nil
+}
+
+// ClearSamlIdpInitiatedRedirectURI clears the value of the "saml_idp_initiated_redirect_uri" field.
+func (m *OAuth2ClientMutation) ClearSamlIdpInitiatedRedirectURI() {
+	m.saml_idp_initiated_redirect_uri = nil
+	m.clearedFields[oauth2client.FieldSamlIdpInitiatedRedirectURI] = struct{}{}
+}
+
+// SamlIdpInitiatedRedirectURICleared returns if the "saml_idp_initiated_redirect_uri" field was cleared in this mutation.
+func (m *OAuth2ClientMutation) SamlIdpInitiatedRedirectURICleared() bool {
+	_, ok := m.clearedFields[oauth2client.FieldSamlIdpInitiatedRedirectURI]
+	return ok
+}
+
+// ResetSamlIdpInitiatedRedirectURI resets all changes to the "saml_idp_initiated_redirect_uri" field.
+func (m *OAuth2ClientMutation) ResetSamlIdpInitiatedRedirectURI() {
+	m.saml_idp_initiated_redirect_uri = nil
+	delete(m.clearedFields, oauth2client.FieldSamlIdpInitiatedRedirectURI)
+}
+
 // SetClientCredentialsClaims sets the "client_credentials_claims" field.
 func (m *OAuth2ClientMutation) SetClientCredentialsClaims(scc *storage.ClientCredentialsClaims) {
 	m.client_credentials_claims = &scc
@@ -7522,7 +7572,7 @@ func (m *OAuth2ClientMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OAuth2ClientMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.secret != nil {
 		fields = append(fields, oauth2client.FieldSecret)
 	}
@@ -7559,6 +7609,9 @@ func (m *OAuth2ClientMutation) Fields() []string {
 	if m.refresh_token_lifetime != nil {
 		fields = append(fields, oauth2client.FieldRefreshTokenLifetime)
 	}
+	if m.saml_idp_initiated_redirect_uri != nil {
+		fields = append(fields, oauth2client.FieldSamlIdpInitiatedRedirectURI)
+	}
 	if m.client_credentials_claims != nil {
 		fields = append(fields, oauth2client.FieldClientCredentialsClaims)
 	}
@@ -7594,6 +7647,8 @@ func (m *OAuth2ClientMutation) Field(name string) (ent.Value, bool) {
 		return m.BackchannelLogoutURI()
 	case oauth2client.FieldRefreshTokenLifetime:
 		return m.RefreshTokenLifetime()
+	case oauth2client.FieldSamlIdpInitiatedRedirectURI:
+		return m.SamlIdpInitiatedRedirectURI()
 	case oauth2client.FieldClientCredentialsClaims:
 		return m.ClientCredentialsClaims()
 	}
@@ -7629,6 +7684,8 @@ func (m *OAuth2ClientMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldBackchannelLogoutURI(ctx)
 	case oauth2client.FieldRefreshTokenLifetime:
 		return m.OldRefreshTokenLifetime(ctx)
+	case oauth2client.FieldSamlIdpInitiatedRedirectURI:
+		return m.OldSamlIdpInitiatedRedirectURI(ctx)
 	case oauth2client.FieldClientCredentialsClaims:
 		return m.OldClientCredentialsClaims(ctx)
 	}
@@ -7724,6 +7781,13 @@ func (m *OAuth2ClientMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRefreshTokenLifetime(v)
 		return nil
+	case oauth2client.FieldSamlIdpInitiatedRedirectURI:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSamlIdpInitiatedRedirectURI(v)
+		return nil
 	case oauth2client.FieldClientCredentialsClaims:
 		v, ok := value.(*storage.ClientCredentialsClaims)
 		if !ok {
@@ -7785,6 +7849,9 @@ func (m *OAuth2ClientMutation) ClearedFields() []string {
 	if m.FieldCleared(oauth2client.FieldRefreshTokenLifetime) {
 		fields = append(fields, oauth2client.FieldRefreshTokenLifetime)
 	}
+	if m.FieldCleared(oauth2client.FieldSamlIdpInitiatedRedirectURI) {
+		fields = append(fields, oauth2client.FieldSamlIdpInitiatedRedirectURI)
+	}
 	if m.FieldCleared(oauth2client.FieldClientCredentialsClaims) {
 		fields = append(fields, oauth2client.FieldClientCredentialsClaims)
 	}
@@ -7825,6 +7892,9 @@ func (m *OAuth2ClientMutation) ClearField(name string) error {
 		return nil
 	case oauth2client.FieldRefreshTokenLifetime:
 		m.ClearRefreshTokenLifetime()
+		return nil
+	case oauth2client.FieldSamlIdpInitiatedRedirectURI:
+		m.ClearSamlIdpInitiatedRedirectURI()
 		return nil
 	case oauth2client.FieldClientCredentialsClaims:
 		m.ClearClientCredentialsClaims()
@@ -7872,6 +7942,9 @@ func (m *OAuth2ClientMutation) ResetField(name string) error {
 		return nil
 	case oauth2client.FieldRefreshTokenLifetime:
 		m.ResetRefreshTokenLifetime()
+		return nil
+	case oauth2client.FieldSamlIdpInitiatedRedirectURI:
+		m.ResetSamlIdpInitiatedRedirectURI()
 		return nil
 	case oauth2client.FieldClientCredentialsClaims:
 		m.ResetClientCredentialsClaims()

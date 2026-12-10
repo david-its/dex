@@ -60,6 +60,10 @@ func (OAuth2Client) Fields() []ent.Field {
 			SchemaType(textSchema).
 			Default("").
 			Optional(),
+		field.Text("saml_idp_initiated_redirect_uri").
+			SchemaType(textSchema).
+			Default("").
+			Optional(),
 		field.JSON("client_credentials_claims", &storage.ClientCredentialsClaims{}).
 			Optional(),
 	}

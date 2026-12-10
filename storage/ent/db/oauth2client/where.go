@@ -92,6 +92,11 @@ func RefreshTokenLifetime(v string) predicate.OAuth2Client {
 	return predicate.OAuth2Client(sql.FieldEQ(FieldRefreshTokenLifetime, v))
 }
 
+// SamlIdpInitiatedRedirectURI applies equality check predicate on the "saml_idp_initiated_redirect_uri" field. It's identical to SamlIdpInitiatedRedirectURIEQ.
+func SamlIdpInitiatedRedirectURI(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldEQ(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
 // SecretEQ applies the EQ predicate on the "secret" field.
 func SecretEQ(v string) predicate.OAuth2Client {
 	return predicate.OAuth2Client(sql.FieldEQ(FieldSecret, v))
@@ -505,6 +510,81 @@ func RefreshTokenLifetimeEqualFold(v string) predicate.OAuth2Client {
 // RefreshTokenLifetimeContainsFold applies the ContainsFold predicate on the "refresh_token_lifetime" field.
 func RefreshTokenLifetimeContainsFold(v string) predicate.OAuth2Client {
 	return predicate.OAuth2Client(sql.FieldContainsFold(FieldRefreshTokenLifetime, v))
+}
+
+// SamlIdpInitiatedRedirectURIEQ applies the EQ predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIEQ(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldEQ(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURINEQ applies the NEQ predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURINEQ(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldNEQ(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURIIn applies the In predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIIn(vs ...string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldIn(FieldSamlIdpInitiatedRedirectURI, vs...))
+}
+
+// SamlIdpInitiatedRedirectURINotIn applies the NotIn predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURINotIn(vs ...string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldNotIn(FieldSamlIdpInitiatedRedirectURI, vs...))
+}
+
+// SamlIdpInitiatedRedirectURIGT applies the GT predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIGT(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldGT(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURIGTE applies the GTE predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIGTE(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldGTE(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURILT applies the LT predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURILT(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldLT(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURILTE applies the LTE predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURILTE(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldLTE(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURIContains applies the Contains predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIContains(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldContains(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURIHasPrefix applies the HasPrefix predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIHasPrefix(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldHasPrefix(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURIHasSuffix applies the HasSuffix predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIHasSuffix(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldHasSuffix(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURIIsNil applies the IsNil predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIIsNil() predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldIsNull(FieldSamlIdpInitiatedRedirectURI))
+}
+
+// SamlIdpInitiatedRedirectURINotNil applies the NotNil predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURINotNil() predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldNotNull(FieldSamlIdpInitiatedRedirectURI))
+}
+
+// SamlIdpInitiatedRedirectURIEqualFold applies the EqualFold predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIEqualFold(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldEqualFold(FieldSamlIdpInitiatedRedirectURI, v))
+}
+
+// SamlIdpInitiatedRedirectURIContainsFold applies the ContainsFold predicate on the "saml_idp_initiated_redirect_uri" field.
+func SamlIdpInitiatedRedirectURIContainsFold(v string) predicate.OAuth2Client {
+	return predicate.OAuth2Client(sql.FieldContainsFold(FieldSamlIdpInitiatedRedirectURI, v))
 }
 
 // ClientCredentialsClaimsIsNil applies the IsNil predicate on the "client_credentials_claims" field.
