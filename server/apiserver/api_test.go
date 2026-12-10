@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
@@ -875,6 +876,48 @@ func TestMissingConnectorsCRUDFeatureFlag(t *testing.T) {
 	if _, err := client.ListConnectors(ctx, &listReq); err == nil {
 		t.Fatal("ListConnectors should have returned an error")
 	}
+}
+
+func TestClientSAMLIDPInitiatedRedirectURI(t *testing.T) {
+	logger := newLogger(t)
+	s := memory.New(logger)
+
+	client := newAPI(t, s, logger)
+	defer client.Close()
+
+	ctx := t.Context()
+	const uri = "https://app.example.com/login-saml"
+
+	_, err := client.CreateClient(ctx, &api.CreateClientReq{Client: &api.Client{
+		Id:                          "saml-client",
+		Secret:                      "secret",
+		RedirectUris:                []string{"https://app.example.com/callback"},
+		SamlIdpInitiatedRedirectUri: uri,
+	}})
+	require.NoError(t, err)
+
+	getResp, err := client.GetClient(ctx, &api.GetClientReq{Id: "saml-client"})
+	require.NoError(t, err)
+	require.Equal(t, uri, getResp.Client.SamlIdpInitiatedRedirectUri)
+
+	listResp, err := client.ListClients(ctx, &api.ListClientReq{})
+	require.NoError(t, err)
+	require.Len(t, listResp.Clients, 1)
+	require.Equal(t, uri, listResp.Clients[0].SamlIdpInitiatedRedirectUri)
+
+	// An update that doesn't set the field leaves it alone.
+	_, err = client.UpdateClient(ctx, &api.UpdateClientReq{Id: "saml-client", Name: "renamed"})
+	require.NoError(t, err)
+	stored, err := s.GetClient(ctx, "saml-client")
+	require.NoError(t, err)
+	require.Equal(t, uri, stored.SAMLIDPInitiatedRedirectURI)
+
+	// An empty value turns IdP-initiated login off.
+	_, err = client.UpdateClient(ctx, &api.UpdateClientReq{Id: "saml-client", SamlIdpInitiatedRedirectUri: new(string)})
+	require.NoError(t, err)
+	stored, err = s.GetClient(ctx, "saml-client")
+	require.NoError(t, err)
+	require.Empty(t, stored.SAMLIDPInitiatedRedirectURI)
 }
 
 func TestListClients(t *testing.T) {

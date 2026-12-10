@@ -26,6 +26,10 @@ message Client {
   // Whether this client's refresh tokens outlive the browser session that
   // issued them: "standalone" (the default) or "session".
   string refresh_token_lifetime = 12;
+  // Where the user is sent, with the matching connector's ID in the
+  // "connector_id" query parameter, when a SAML identity provider starts a login
+  // with this client's ID as RelayState. Empty refuses IdP-initiated logins.
+  string saml_idp_initiated_redirect_uri = 13;
 }
 
 // ClientInfo represents an OAuth2 client without sensitive information.
@@ -41,6 +45,7 @@ message ClientInfo {
   string backchannel_logout_uri = 9;
   repeated string post_logout_redirect_uris = 10;
   string refresh_token_lifetime = 11;
+  string saml_idp_initiated_redirect_uri = 12;
 }
 
 // GetClientReq is a request to retrieve client details.
@@ -94,6 +99,8 @@ message UpdateClientReq {
     // to be tellable apart from "leave it alone" to put a client back on the
     // default lifetime.
     optional string refresh_token_lifetime = 10;
+    // Optional so that an empty value turns IdP-initiated login back off.
+    optional string saml_idp_initiated_redirect_uri = 11;
 }
 
 // UpdateClientResp returns the response from updating a client.
