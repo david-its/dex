@@ -198,6 +198,7 @@ func (s *Server) routes() http.Handler {
 
 	mux.HandleFunc("GET /{$}", s.handleIndex)
 	mux.HandleFunc("POST /login", s.handleLogin)
+	mux.HandleFunc("GET /login-saml", s.handleLoginSAML)
 	mux.HandleFunc("GET /logout", s.handleLogout)
 
 	// Back-channel logout. The provider POSTs here directly, so it takes no

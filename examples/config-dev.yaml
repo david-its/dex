@@ -232,6 +232,11 @@ staticClients:
   # If omitted or empty, all connectors are allowed.
   # allowedConnectors:
   # - mock
+  # Optional: support SAML IdP-initiated login. When a SAML identity provider
+  # POSTs a response with this client's ID as RelayState, dex redirects here with
+  # the matching connector's ID in connector_id, and the app starts a login.
+  # The SAML connector needs ssoIssuer set.
+  # samlIDPInitiatedRedirectURI: 'http://127.0.0.1:5555/login-saml'
   # Optional: ordered list of MFA authenticator IDs the user must complete during login.
   # References authenticator IDs from mfa.authenticators.
   # If omitted, mfa.defaultMFAChain is used.

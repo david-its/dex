@@ -127,6 +127,14 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	s.startAuth(w, r, sess, scopes, r.FormValue("connector_id"), false)
 }
 
+// handleLoginSAML is the target of dex's SAML IdP-initiated login redirect: it
+// starts the authorization code flow with the connector dex picked for the
+// SAML response.
+func (s *Server) handleLoginSAML(w http.ResponseWriter, r *http.Request) {
+	sess := s.session(w, r)
+	s.startAuth(w, r, sess, buildScopes(nil, nil), r.URL.Query().Get("connector_id"), false)
+}
+
 // startAuth sends the browser to the provider. Each call gets its own state,
 // nonce and PKCE verifier, kept on this browser's session: they are what ties
 // the callback back to the request that started it, and reusing them across
